@@ -1,43 +1,73 @@
+import java.util.GregorianCalendar;
+import java.util.Calendar;
+
 /**
- * Clase Logbook: TDA para gestionar una bitácora mensual de datos enteros.
- * Permite registrar y recuperar valores asociados a los días de un mes específico.
+ * Clase Logbook: Gestiona una bitácora mensual utilizando la API de Java 
+ * para el manejo de calendarios y fechas.
  */
 public class Logbook {
     // Miembros de datos
-    private int logMonth;      // Mes de la bitácora
-    private int logYear;       // Año de la bitácora
-    private int[] entry = new int[31]; // Entradas (inicializadas en 0)
-    
+    private int logMonth;
+    private int logYear;
+    private int[] entry = new int[31];
+    private GregorianCalendar logCalendar;
+
     /**
-     * Constructor: Crea una bitácora para un mes y año específicos.
+     * Constructor: Inicializa la bitácora y configura el calendario interno.
      * @param month Mes (1-12)
-     * @param year Año (ej. 2024)
+     * @param year Año
      */
+
+    /**
+     * Constructor por defecto: 
+     * Si no se proporcionan parámetros, asume el mes y año actuales.
+     */
+    public Logbook() {
+        // Creamos una instancia temporal para obtener la fecha de hoy
+        GregorianCalendar hoy = new GregorianCalendar();
+        
+        // Invocamos al constructor principal usando 'this'
+        // Sumamos 1 al mes porque GregorianCalendar maneja 0-11
+        this.logMonth=hoy.get(Calendar.MONTH) + 1;
+        this.logYear=hoy.get(Calendar.YEAR);
+        this.logCalendar = new GregorianCalendar(hoy.get(Calendar.YEAR), hoy.get(Calendar.MONTH) + 1, 1);
+    }
     public Logbook(int month, int year) {
+        // Validar mes (GregorianCalendar usa 0 para enero, restamos 1)
         if (month < 1 || month > 12) {
-            throw new IllegalArgumentException("Mes inválido: " + month);
+            throw new IllegalArgumentException("El mes debe estar entre 1 y 12.");
         }
+        
         this.logMonth = month;
         this.logYear = year;
-        // El arreglo 'entry' ya se inicializa con ceros por defecto en Java.
+        // Se establece el día 1 por defecto para operaciones de consulta
+        this.logCalendar = new GregorianCalendar(year, month - 1, 1);
     }
 
-    // Operaciones de marcado
+    /**
+     * Almacena un valor para un día específico.
+     * @param day Día del mes
+     * @param value Valor a registrar
+     */
     public void putEntry(int day, int value) {
         if (day < 1 || day > daysInMonth()) {
-            throw new IndexOutOfBoundsException("Día inválido para este mes.");
+            throw new IndexOutOfBoundsException("Día no válido para el mes actual.");
         }
         this.entry[day - 1] = value;
     }
 
+    /**
+     * Recupera el valor de un día específico.
+     * @param day Día del mes
+     * @return El valor almacenado
+     */
     public int getEntry(int day) {
         if (day < 1 || day > daysInMonth()) {
-            throw new IndexOutOfBoundsException("Día inválido para este mes.");
+            throw new IndexOutOfBoundsException("Día no válido para el mes actual.");
         }
         return this.entry[day - 1];
     }
 
-    // Métodos generales
     public int month() {
         return this.logMonth;
     }
@@ -47,24 +77,49 @@ public class Logbook {
     }
 
     /**
-     * Calcula el número de días del mes configurado.
-     * @return 28, 29, 30 o 31 según corresponda.
+     * Utiliza GregorianCalendar para obtener el máximo de días del mes.
+     * @return Número de días (28, 29, 30 o 31)
      */
     public int daysInMonth() {
-        switch (this.logMonth) {
-            case 4: case 6: case 9: case 11:
-                return 30;
-            case 2:
-                return leapYear() ? 29 : 28;
-            default:
-                return 31;
-        }
+        return logCalendar.getActualMaximum(Calendar.DAY_OF_MONTH);
     }
 
-    // Método facilitador
+    /**
+     * Determina si el año actual de la bitácora es bisiesto.
+     * @return true si es bisiesto, false en caso contrario.
+     */
     private boolean leapYear() {
-        // Un año es bisiesto si es divisible por 4 pero no por 100, 
-        // a menos que sea divisible por 400.
-        return (logYear % 4 == 0 && logYear % 100 != 0) || (logYear % 400 == 0);
+        return logCalendar.isLeapYear(this.logYear);
     }
+
+    public static void main(String[] args)
+    {
+        Logbook Mes_ejemplo = new Logbook(1,2002);
+        System.out.println("Mes Ejemplo Dias: " + Mes_ejemplo.daysInMonth());
+        Logbook Mes_en_el_pasado = new Logbook(7,1998);
+        System.out.println("Mes Pasado Dias: " + Mes_en_el_pasado.daysInMonth());
+        Logbook Mes_en_futuro = new Logbook(12,2030);
+        System.out.println("Mes futuro Dias: " + Mes_en_futuro.daysInMonth());
+        Logbook Mes_actual = new Logbook();
+        System.out.println("Mes Actual Dias: " + Mes_actual.daysInMonth());
+        Logbook Febrero_no_bisiesto = new Logbook(2,2021);
+        System.out.println("Febrero en no bisiesto Dias: " + Febrero_no_bisiesto.daysInMonth());
+        Logbook Febrero_bisiesto = new Logbook(2,2020);
+        System.out.println("Febrero en bisiesto Dias: " + Febrero_bisiesto.daysInMonth());
+
+        //registro de entradas en dias 1 y 15 del mes
+        Mes_ejemplo.putEntry(1, 100);
+        Mes_ejemplo.putEntry(15, 100);
+        //registro de entradas en el primer y ultimo dia del mes
+        Mes_en_el_pasado.putEntry(1, 50);
+        Mes_en_el_pasado.putEntry(Mes_ejemplo.daysInMonth(), 100);
+        //registro de entradas para todos los viernes del mes
+
+        //Actualizar la entrada para el primer dia
+
+        Logbook mes_invalido = new Logbook(13,2021);
+
+    }
+
+
 }
