@@ -109,14 +109,29 @@ public class Logbook {
 
         //registro de entradas en dias 1 y 15 del mes
         Mes_ejemplo.putEntry(1, 100);
-        Mes_ejemplo.putEntry(15, 100);
+        System.out.println("Mes Ejemplo entrada dia 1 " + Mes_ejemplo.getEntry(1));
+        Mes_ejemplo.putEntry(15, 200);
+        System.out.println("Mes Ejemplo entrada dia 15 " + Mes_ejemplo.getEntry(15));
         //registro de entradas en el primer y ultimo dia del mes
         Mes_en_el_pasado.putEntry(1, 50);
-        Mes_en_el_pasado.putEntry(Mes_ejemplo.daysInMonth(), 100);
+        System.out.println("Mes Pasado entrada dia 1 " + Mes_en_el_pasado.getEntry(1));
+        Mes_en_el_pasado.putEntry(Mes_en_el_pasado.daysInMonth(), 75);
+        System.out.println("Mes Pasado entrada dia 1 " + Mes_en_el_pasado.getEntry(Mes_en_el_pasado.daysInMonth()));
         //registro de entradas para todos los viernes del mes
-
+        GregorianCalendar Calendario = new GregorianCalendar(Mes_en_futuro.year(), Mes_en_futuro.month(), 1);
+        for(int dia=1;dia<=Mes_en_futuro.daysInMonth()-1;dia++)
+        {
+            Calendario.set(Calendar.DAY_OF_MONTH, dia);
+            // Verificamos si ese día es viernes (FRIDAY)
+            if (Calendario.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) {
+                Mes_en_futuro.putEntry(dia, 25);
+                System.out.println("Mes futuro viernes en fecha " +dia+ ", Valor: " + Mes_en_futuro.getEntry(dia));
+            }
+        }
+        
         //Actualizar la entrada para el primer dia
-
+        Mes_ejemplo.putEntry(1, 300);
+        System.out.println("Mes Ejemplo entrada dia 1 Actualizada: " + Mes_ejemplo.getEntry(1));
         Logbook mes_invalido = new Logbook(13,2021);
 
     }
